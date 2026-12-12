@@ -123,15 +123,12 @@ fastify.get(
     },
   },
   async ({ params: { id } }, reply) => {
-    if ((await db.user.findUnique({ where: { id } })) !== null) {
-      reply.status(200).send(
-        (
-          await db.favorite.findMany({
-            select: { pokemonId: true },
-            where: { userId: id },
-          })
-        ).map((f) => f.pokemonId),
-      );
+    const user = await db.user.findUnique({
+      where: { id },
+      include: { favorites: { select: { pokemonId: true } } },
+    });
+    if (user !== null) {
+      reply.status(200).send(user.favorites.map((f) => f.pokemonId));
     } else {
       reply.status(404).send("Usuário inexistente");
     }
