@@ -22,7 +22,7 @@ export function Box(Poke:Pokemon){
                     <li>{Poke.nome}</li>
                     <li>{Poke.tipo}</li>
                 </ul>
-                <button onClick={} className=''> <img src="" alt="star" /> </button>
+                <button onClick={() => {}} className=''> <img src="" alt="star" /> </button>
             </div>
         </>
     );
