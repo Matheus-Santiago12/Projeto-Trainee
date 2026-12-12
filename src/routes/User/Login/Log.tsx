@@ -19,7 +19,7 @@ export function Caixa(){
             </div>
             
             <div>
-                <form onSubmit={}>
+                <form>
                     <span>Nome:</span>
                     <input type="text" />
                     <span>Email:</span>
