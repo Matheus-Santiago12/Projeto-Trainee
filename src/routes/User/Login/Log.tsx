@@ -9,7 +9,7 @@ export default function Login() {
   const [senha, setSenha] = useState("");
   const navigate = useNavigate();
 
-  function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent) {
     e.preventDefault();
 
     if (!email.trim() || !senha.trim()) {
@@ -17,9 +17,30 @@ export default function Login() {
       return;
     }
 
-    console.log("Email:", email);
-    console.log("Senha:", senha);
-    navigate("/pokedex");
+    try {
+      const resposta = await fetch("http://localhost:3000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          pass: senha,
+        }),
+      });
+
+      const dados = await resposta.text();
+
+      if (!resposta.ok) {
+        alert(dados || "Erro ao realizar login.");
+        return;
+      }
+
+      localStorage.setItem("token", dados);
+      navigate("/pokedex");
+    } catch {
+      alert("Não foi possível conectar ao servidor.");
+    }
   }
 
   return (
@@ -89,7 +110,7 @@ export default function Login() {
         </div>
       </div>
 
-    <img
+      <img
         src={boneco1}
         alt="Personagem"
         className="hidden md:block fixed -bottom-6 -right-6 w-56 lg:w-80 pointer-events-none select-none"

@@ -11,11 +11,16 @@ export default function Signin() {
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const navigate = useNavigate();
 
-  function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent) {
     e.preventDefault();
 
     if (!nome.trim() || !email.trim() || !senha.trim() || !confirmarSenha.trim()) {
       alert("Preencha todos os campos.");
+      return;
+    }
+
+    if (senha.length < 8) {
+      alert("A senha precisa ter no mínimo 8 caracteres.");
       return;
     }
 
@@ -24,10 +29,30 @@ export default function Signin() {
       return;
     }
 
-    console.log("Nome:", nome);
-    console.log("Email:", email);
-    console.log("Senha:", senha);
-    navigate("/");
+    try {
+      const resposta = await fetch("http://localhost:3000/api/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: nome,
+          email,
+          pass: senha,
+        }),
+      });
+
+      if (!resposta.ok) {
+        const erro = await resposta.text();
+        alert(erro || "Erro ao realizar cadastro.");
+        return;
+      }
+
+      alert("Cadastro realizado com sucesso!");
+      navigate("/");
+    } catch {
+      alert("Não foi possível conectar ao servidor.");
+    }
   }
 
   return (
