@@ -26,15 +26,32 @@ interface itemUrl
 }
 
 
+interface UsuarioToken
+{
+    id: string,
+    name: string,
+    email: string
+}
+
+function getUsuarioToken(): UsuarioToken | null {
+    const token = localStorage.getItem("token")
+    if (!token) return null
+    try {
+        const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+        return JSON.parse(new TextDecoder().decode(bytes))
+    } catch {
+        return null
+    }
+}
+
 export default function Pokedex(){
     const [Pokemon,setPokemon] = useState("")
     const [termo,settermo] = useState("")
     const [Quantidade,setQuantidade]= useState(10)
     const [Poke,setPoke] =useState<Pokemon[]>([])
-    const [star,setstar]= useState(starempty)
-    const [Fav,setFav] = useState<Pokemon[]>([])
-
-    const iduser = 1
+    const [Fav,setFav] = useState<string[]>([])
+    const [usuario,setUsuario] = useState("Usuario")
 
     async function buscadetalhada(url: string): Promise<Pokemon> {
         const res = await fetch(url)
@@ -68,52 +85,50 @@ export default function Pokedex(){
         }
     }
 
-    async function adicionar(item:Pokemon,iduser:number){
-        const url = ''
-        const options = 
-        {
-            method: 'POST',
-            header: { 'Content-Type': 'application/json' },
-            body:   JSON.stringify({iduser,...item})
-        }
-        try{
-            const response = await fetch(url,options);
-        
-        }
-        catch(error){
-            console.log(error);
-            
-        }
-    }
-    async function remover(pid:number,iduser:number) {
-        const url = ''
-        const options = 
-        {
-            method: 'DELETE', 
-            params:  {iduser,pid},
-        }
-        try{
-            const r = await fetch(url,options)
-            console.log(r.ok)
-        }
-        catch(error){
-            console.log(error);
-            
-        }
-    }
-    async function favControler(item:Pokemon,iduser:number) {
-        if(star== starempty){
-            adicionar(item,iduser)
-            setstar(starfull)
-            setFav((p)=>[...p,item])
-        }
-        else{
-            remover(item.id,iduser)
-            setstar(starempty)
-            setFav((p)=>p.filter((i=>i!== item)))
+    async function loadfav() {
+        const user = getUsuarioToken()
+        if (!user) return
+        setUsuario(user.name)
+        try {
+            const response = await fetch(`/api/favorites/${user.id}`, {
+                method: 'GET',
+            })
+            if (response.ok) {
+                const data: string[] = await response.json()
+                setFav(data)
+            }
+        } catch (error) {
+            console.error(error)
         }
     }
 
+    async function favControler(item:Pokemon) {
+        const token = localStorage.getItem("token")
+        if (!token) return
+        const idStr = String(item.id)
+        try {
+            const response = await fetch('/api/user/favorite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ id: idStr }),
+            })
+            if (response.ok) {
+                const virouFavorito: boolean = await response.json()
+                if (virouFavorito) {
+                    setFav((p) => (p.includes(idStr) ? p : [...p, idStr]))
+                } else {
+                    setFav((p) => p.filter((i) => i !== idStr))
+                }
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(()=>{loadfav()},[])
     useEffect(()=>{loadapi()},[termo,Quantidade])
     return(
         <>
@@ -123,7 +138,7 @@ export default function Pokedex(){
 
     <div className='flex gap-4 items-center justify-center '>
         <img src={Pikachu} alt="pikachu" />
-        <h1 className='font-[poppins]'>Usuario</h1>
+        <h1 className='font-[poppins]'>{usuario}</h1>
         <button className='hover:bg-red-700 h-12 w-[137.48px] font-[poppins] rounded-3xl hover:text-amber-50'>
             <NavLink to="/favoritos">Ver Favoritos</NavLink>
         </button>
@@ -151,7 +166,7 @@ export default function Pokedex(){
             <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-4'>
                 {Poke.map((item:Pokemon)=>(
 
-                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} star={Fav.includes(item) ? starfull:starempty} onfavoritar={()=>favControler(item,iduser)} />
+                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} star={Fav.includes(String(item.id)) ? starfull:starempty} onfavoritar={()=>favControler(item)} />
                 ))}
             </div>
             <button  onClick={()=>{setQuantidade((q)=>q+10)}} className='bg-red-700 h-12 w-59.25 font-[poppins] text-2xl  rounded-2xl text-white'>Mostrar Mais</button>

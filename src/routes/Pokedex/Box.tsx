@@ -1,9 +1,6 @@
 import './Box.css'
 import '@fontsource/poppins'; 
 import '@fontsource/poppins/700.css';
-import starempty from './Star 1.png'
-import starfull from './Star 1(1).png'
-import { useState } from 'react';
 
 interface BoxProp
 {
