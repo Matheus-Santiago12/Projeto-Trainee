@@ -32,10 +32,9 @@ export default function Pokedex(){
     const [Quantidade,setQuantidade]= useState(10)
     const [Poke,setPoke] =useState<Pokemon[]>([])
     const [star,setstar]= useState(starempty)
-    
-    function favoritar(){
-        
-    }
+    const [Fav,setFav] = useState<Pokemon[]>([])
+
+    const iduser = 1
 
     async function buscadetalhada(url: string): Promise<Pokemon> {
         const res = await fetch(url)
@@ -51,7 +50,6 @@ export default function Pokedex(){
 
 
     async function loadapi() {
-        const iduser=1
 
         const url = 'https://pokeapi.co/api/v2/pokemon?limit=2000';
         const options = {method: 'GET'};
@@ -69,12 +67,6 @@ export default function Pokedex(){
             console.error(error);
         }
     }
-    function alterar(){
-        if(star== starempty)
-            setstar(starfull)
-        else
-            setstar(starempty)
-    }
 
     async function adicionar(item:Pokemon,iduser:number){
         const url = ''
@@ -82,11 +74,10 @@ export default function Pokedex(){
         {
             method: 'POST',
             header: { 'Content-Type': 'application/json' },
-            body:   JSON.stringify({iduser,item})
+            body:   JSON.stringify({iduser,...item})
         }
         try{
             const response = await fetch(url,options);
-            alterar()
         
         }
         catch(error){
@@ -113,11 +104,14 @@ export default function Pokedex(){
     async function favControler(item:Pokemon,iduser:number) {
         if(star== starempty){
             adicionar(item,iduser)
+            setstar(starfull)
+            setFav((p)=>[...p,item])
         }
         else{
             remover(item.id,iduser)
+            setstar(starempty)
+            setFav((p)=>p.filter((i=>i!== item)))
         }
-        alterar()
     }
 
     useEffect(()=>{loadapi()},[termo,Quantidade])
@@ -157,7 +151,7 @@ export default function Pokedex(){
             <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-4'>
                 {Poke.map((item:Pokemon)=>(
 
-                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} onfavoritar={star} />
+                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} star={Fav.includes(item) ? starfull:starempty} onfavoritar={()=>favControler(item,iduser)} />
                 ))}
             </div>
             <button  onClick={()=>{setQuantidade((q)=>q+10)}} className='bg-red-700 h-12 w-59.25 font-[poppins] text-2xl  rounded-2xl text-white'>Mostrar Mais</button>

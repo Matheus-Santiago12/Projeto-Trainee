@@ -67,7 +67,7 @@ export default function Favoritos(){
             <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-8 '>
                             {fav.slice(0,Quantidade).map((item:Pokemon)=>(
             
-                                <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} onfavoritar={star} />
+                                <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} star={starfull} onfavoritar={()=>remover} />
                             ))}
                         </div>
                         <button  onClick={()=>{setQuantidade((q)=>q+10)}} className='bg-red-700 h-12 w-59.25 font-[poppins] text-2xl  rounded-2xl text-white'>Mostrar Mais</button>

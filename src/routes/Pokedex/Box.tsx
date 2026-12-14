@@ -11,17 +11,13 @@ interface BoxProp
     id:  number,
     nome: string,
     tipo: string,
-    onfavoritar:string
+    star: string,
+
+    onfavoritar:()=> void
 }
 
-export function Box({img,id,nome,tipo,onfavoritar}:BoxProp){
-    const [star,setstar]= useState(starempty)
-    function alterar(){
-        if(star== starempty)
-            setstar(starfull)
-        else
-            setstar(starempty)
-    }
+export function Box({img,id,nome,tipo,onfavoritar,star}:BoxProp){
+
     return(
         <>
         <div className='bg-mist-900 w-60.5 h-59 flex flex-col rounded-3xl justify-center items-center'>
@@ -36,7 +32,7 @@ export function Box({img,id,nome,tipo,onfavoritar}:BoxProp){
                     <li className='font-[poppins] text-white text-[18px] font-bold'>{nome}</li>
                     <li className='font-[poppins] text-white text-[13px]'>{tipo}</li>
                 </ul>
-                <button onClick={alterar}  className='w-8 h-8 flex justify-center items-center text-white'> <img src={onfavoritar} alt="star" /> </button>
+                <button onClick={onfavoritar}  className='w-8 h-8 flex justify-center items-center text-white'> <img src={star} alt="star" /> </button>
             </div>
         </div>
         </>
