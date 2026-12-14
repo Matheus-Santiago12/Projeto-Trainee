@@ -29,18 +29,18 @@ export default function Favoritos(){
         try{
             const res = await fetch(url,options)
             const data =  await res.json()
-            setfav(data.slice(0,Quantidade))
+            setfav(data)
         }
         catch(error){
             console.log(error)
         }
     }
+    //id do pokemon e do user dados pela url
     async function remover(pid:number,iduser:number) {
         const url = ''
         const options = 
         {
             method: 'DELETE', 
-            params:  {iduser,pid},
         }
         try{
             const r = await fetch(url,options)
@@ -65,7 +65,7 @@ export default function Favoritos(){
             </div>
 
             <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-8 '>
-                            {fav.map((item:Pokemon)=>(
+                            {fav.slice(0,Quantidade).map((item:Pokemon)=>(
             
                                 <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} onfavoritar={star} />
                             ))}
