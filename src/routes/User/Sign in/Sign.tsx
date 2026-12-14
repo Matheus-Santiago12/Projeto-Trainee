@@ -30,7 +30,7 @@ export default function Signin() {
     }
 
     try {
-      const resposta = await fetch("http://localhost:3000/api/register", {
+      const resposta = await fetch("/api/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
