@@ -7,6 +7,10 @@ import '@fontsource/poppins';
 import '@fontsource/poppins/700.css';
 import Pikachu from "./Pikachu.png";
 import { NavLink } from 'react-router'
+import starempty from './Star 1.png'
+import starfull from './Star 1(1).png'
+
+
 interface Pokemon
 {
     id:   number,
@@ -27,7 +31,11 @@ export default function Pokedex(){
     const [termo,settermo] = useState("")
     const [Quantidade,setQuantidade]= useState(10)
     const [Poke,setPoke] =useState<Pokemon[]>([])
+    const [star,setstar]= useState(starempty)
     
+    function favoritar(){
+        
+    }
 
     async function buscadetalhada(url: string): Promise<Pokemon> {
         const res = await fetch(url)
@@ -43,6 +51,7 @@ export default function Pokedex(){
 
 
     async function loadapi() {
+        const iduser=1
 
         const url = 'https://pokeapi.co/api/v2/pokemon?limit=2000';
         const options = {method: 'GET'};
@@ -60,6 +69,57 @@ export default function Pokedex(){
             console.error(error);
         }
     }
+    function alterar(){
+        if(star== starempty)
+            setstar(starfull)
+        else
+            setstar(starempty)
+    }
+
+    async function adicionar(item:Pokemon,iduser:number){
+        const url = ''
+        const options = 
+        {
+            method: 'POST',
+            header: { 'Content-Type': 'application/json' },
+            body:   JSON.stringify({iduser,item})
+        }
+        try{
+            const response = await fetch(url,options);
+            alterar()
+        
+        }
+        catch(error){
+            console.log(error);
+            
+        }
+    }
+    async function remover(pid:number,iduser:number) {
+        const url = ''
+        const options = 
+        {
+            method: 'DELETE', 
+            params:  {iduser,pid},
+        }
+        try{
+            const r = await fetch(url,options)
+            console.log(r.ok)
+        }
+        catch(error){
+            console.log(error);
+            
+        }
+    }
+    async function favControler(item:Pokemon,iduser:number) {
+        if(star== starempty){
+            adicionar(item,iduser)
+        }
+        else{
+            remover(item.id,iduser)
+        }
+        alterar()
+    }
+
     useEffect(()=>{loadapi()},[termo,Quantidade])
     return(
         <>
@@ -94,10 +154,10 @@ export default function Pokedex(){
         />
     </form>
 </div>
-            <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-8 '>
+            <div className='w-full max-w-7xl grid grid-cols-5 gap-4 p-4'>
                 {Poke.map((item:Pokemon)=>(
 
-                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} />
+                    <Box key={item.id} id={item.id} img={item.img} nome={item.nome} tipo={item.tipo} onfavoritar={star} />
                 ))}
             </div>
             <button  onClick={()=>{setQuantidade((q)=>q+10)}} className='bg-red-700 h-12 w-59.25 font-[poppins] text-2xl  rounded-2xl text-white'>Mostrar Mais</button>
