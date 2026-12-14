@@ -5,8 +5,8 @@ import { Box } from './Box'
 import { useState } from 'react'
 import '@fontsource/poppins'; 
 import '@fontsource/poppins/700.css';
-
 import { NavLink } from 'react-router'
+
 interface Pokemon
 {
     id:   string,
@@ -17,7 +17,6 @@ interface Pokemon
 
 
 export default function Favoritos(){
-    const [fav,setfav]  = useState<Pokemon[]>([])
 
     function remover(novo:Pokemon){
         fav.filter(item=>item !== novo)
