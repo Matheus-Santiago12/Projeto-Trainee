@@ -4,14 +4,6 @@ type PartialAndUndefinable<R> = {
   [K in keyof R]?: R[K] | undefined;
 };
 
-// export const withFallback = <R extends Record<keyof any, any>>(
-//   priority: PartialAndUndefinable<R>,
-//   fallback: R,
-// ): R => {
-//   for (const key in fallback) priority[key] ||= fallback[key];
-//   return priority as R; // Isso é seguro, a partir do momento que definimos todas chaves ausentes em priority com chaves respectives em fallback.
-// };
-
 export const noUndefined = <R extends Record<keyof any, any>>(
   record: PartialAndUndefinable<R>,
 ): Partial<R> => {

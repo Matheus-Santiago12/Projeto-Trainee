@@ -6,6 +6,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
+import fastifyStatic from "@fastify/static";
 import {
   BadRequest,
   IdSchema,
@@ -17,6 +18,7 @@ import {
 } from "./common.ts";
 import { hashPass, verify } from "./pass.ts";
 import fastifyJwt from "@fastify/jwt";
+import path from "node:path";
 
 const fastify = Fastify({
   logger: true,
@@ -29,6 +31,12 @@ fastify.register(fastifyJwt, {
   secret: process.env["JWT_KEY"]!,
   sign: { expiresIn: "1h" },
 });
+
+fastify.register(fastifyStatic, {
+  root: path.join(path.dirname(import.meta.dirname), "static"),
+  prefix: "/",
+});
+
 fastify.addHook("preHandler", async (req, reply) => {
   if (req.url.startsWith("/api/user")) {
     try {
@@ -80,10 +88,12 @@ fastify.post(
         where: { id: { userId: id, pokemonId: request.body.id } },
       })) === null
     ) {
-      db.favorite.create({ data: { userId: id, pokemonId: request.body.id } });
+      await db.favorite.create({
+        data: { userId: id, pokemonId: request.body.id },
+      });
       reply.status(200).send(true);
     } else {
-      db.favorite.delete({
+      await db.favorite.delete({
         where: { id: { userId: id, pokemonId: request.body.id } },
       });
       reply.status(200).send(false);
@@ -140,7 +150,7 @@ fastify.patch(
   { schema: { body: z.deepPartial(UserSchema), response: NoData } },
   async (request, reply) => {
     const { id } = await request.jwtDecode<WithId>();
-    db.user.update({ where: { id }, data: noUndefined(request.body) });
+    await db.user.update({ where: { id }, data: noUndefined(request.body) });
     reply.status(204).send();
   },
 );
@@ -150,7 +160,7 @@ fastify.delete(
   { schema: { response: NoData } },
   async (request, reply) => {
     const { id } = await request.jwtDecode<{ id: string }>();
-    db.user.delete({ where: { id } });
+    await db.user.delete({ where: { id } });
     reply.status(204).send();
   },
 );
@@ -182,7 +192,7 @@ fastify.post(
 
 fastify.listen({ host: "0.0.0.0", port: 3000 }, (err) => {
   if (err) {
-    fastify.log.error(err);
+    console.error(err.stack);
     process.exit(1);
   }
 });

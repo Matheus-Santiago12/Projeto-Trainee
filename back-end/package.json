@@ -7,11 +7,12 @@
   "type": "module",
   "main": "index.ts",
   "scripts": {
-    "serve": "tsx src/main.ts",
-    "dev": "tsx watch src/main.ts"
+    "serve": "tsx --env-file=.env src/main.ts",
+    "dev": "tsx watch --env-file=.env src/main.ts"
   },
   "dependencies": {
     "@fastify/jwt": "^10.2.8",
+    "@fastify/static": "^11.0.0",
     "@prisma/adapter-mariadb": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
